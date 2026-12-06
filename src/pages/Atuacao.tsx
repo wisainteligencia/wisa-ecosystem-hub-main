@@ -1,26 +1,13 @@
 import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BarChart3,
-  Check,
-  Layers3,
-  Menu,
-  MessageCircle,
-  Route,
-  Sparkles,
-  Users,
-  Workflow,
-  X,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Layers3, MessageCircle, Route, Sparkles, Users, Workflow } from "lucide-react";
+import { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import logoWisa from "@/assets/logo-wisa.png";
-
-const CALENDAR_URL =
-  "https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ2qc9MFGzl1mCicH3-iZhkmYc3xCDAXOh1giUcARXxPg0e48eNNzHckPILnGdSMNKyHvUc-ijCy";
-const WHATSAPP_URL =
-  "https://wa.me/553231980374?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20WiSa%20e%20quero%20entender%20como%20voc%C3%AAs%20podem%20ajudar%20minha%20empresa.";
+import CapabilityRing from "@/components/fx/CapabilityRing";
+import SpotlightCard from "@/components/fx/SpotlightCard";
+import SplitWords from "@/components/fx/SplitWords";
+import DiagnosticSection from "@/components/site/DiagnosticSection";
+import SiteChrome from "@/components/site/SiteChrome";
+import { CALENDAR_URL, WHATSAPP_ATUACAO } from "@/lib/site";
 
 const areas = {
   "estrutura-e-operacao": {
@@ -140,172 +127,202 @@ const reveal = {
 
 const Atuacao = () => {
   const { slug } = useParams();
-  const [menuOpen, setMenuOpen] = useState(false);
   const area = slug && slug in areas ? areas[slug as AreaKey] : null;
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [slug]);
+    if (!area) return;
+    document.title = `${area.label} | WiSa Inteligência para Negócios`;
+    const description = document.head.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = area.intro;
+    const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = `https://hubwisa.com.br/atuacao/${slug}`;
+  }, [area, slug]);
 
   if (!area) return <Navigate to="/" replace />;
 
   const Icon = area.icon;
+  const order = Object.keys(areas) as AreaKey[];
+  const pos = order.indexOf(slug as AreaKey);
+  const prevKey = pos > 0 ? order[pos - 1] : null;
+  const nextKey = pos < order.length - 1 ? order[pos + 1] : null;
 
   return (
-    <div className="min-h-screen bg-[#f7f3ec] text-[#17233a]">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#17233a]/10 bg-[#f7f3ec]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
-          <Link to="/" className="flex items-center gap-3" aria-label="WiSa Inteligência para Negócios — início">
-            <img src={logoWisa} alt="" className="h-12 w-12 object-contain" />
-            <div className="leading-tight">
-              <span className="font-logo block text-[1.65rem] leading-none text-[#872d31]">WiSa</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#17233a]/65">Inteligência para Negócios</span>
-            </div>
-          </Link>
-
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Navegação principal">
-            <Link className="nav-link" to="/#como-atuamos">Como atuamos</Link>
-            <Link className="nav-link" to="/#metodologia">Metodologia</Link>
-            <Link className="nav-link" to="/#desenvolvimento">Soluções conectadas</Link>
-            <a className="button-primary !px-5 !py-3" href={WHATSAPP_URL} target="_blank" rel="noreferrer">Falar com a WiSa</a>
-          </nav>
-
-          <button type="button" className="rounded-xl border border-[#17233a]/10 p-2.5 lg:hidden" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} onClick={() => setMenuOpen((open) => !open)}>
-            {menuOpen ? <X /> : <Menu />}
-          </button>
-        </div>
-        {menuOpen && (
-          <nav className="border-t border-[#17233a]/10 bg-[#f7f3ec] px-5 py-5 lg:hidden" aria-label="Navegação móvel">
-            <div className="mx-auto flex max-w-7xl flex-col gap-4">
-              <Link to="/#como-atuamos" onClick={() => setMenuOpen(false)}>Como atuamos</Link>
-              <Link to="/#metodologia" onClick={() => setMenuOpen(false)}>Metodologia</Link>
-              <Link to="/#desenvolvimento" onClick={() => setMenuOpen(false)}>Soluções conectadas</Link>
-            </div>
-          </nav>
-        )}
-      </header>
-
+    <SiteChrome whatsapp={WHATSAPP_ATUACAO}>
       <main>
-        <section className="relative overflow-hidden px-5 pb-24 pt-32 lg:px-8 lg:pb-28 lg:pt-40">
-          <div className="absolute -right-40 top-12 h-[30rem] w-[30rem] rounded-full bg-[#e4ad1a]/16 blur-3xl" />
-          <div className="absolute -left-44 bottom-0 h-[24rem] w-[24rem] rounded-full bg-[#08649b]/10 blur-3xl" />
+        <section className="relative overflow-clip px-5 pb-24 pt-32 lg:px-8 lg:pb-28 lg:pt-40">
+          <div className="dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_60%_40%,black,transparent_70%)]" aria-hidden="true" />
+          <div className="animate-drift absolute -right-40 top-12 h-[30rem] w-[30rem] rounded-full bg-[#e4ad1a]/20 blur-3xl" aria-hidden="true" />
+          <div className="animate-drift-slow absolute -left-44 bottom-0 h-[24rem] w-[24rem] rounded-full bg-[#08649b]/10 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto max-w-7xl">
-            <Link to="/#como-atuamos" className="inline-flex items-center gap-2 text-sm font-bold text-[#872d31] transition-colors hover:text-[#6f2529]"><ArrowLeft className="h-4 w-4" /> Todas as atuações</Link>
-            <div className="mt-10 grid gap-12 lg:grid-cols-[1.08fr_.92fr] lg:items-end">
-              <motion.div initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-                <span className="eyebrow">Capacidade integrada · {area.number}</span>
-                <h1 className="mt-6 max-w-4xl font-display text-4xl font-bold leading-[1.04] tracking-[-0.045em] text-[#17233a] sm:text-5xl lg:text-7xl">{area.headline}</h1>
-                <p className="mt-7 max-w-3xl text-lg leading-relaxed text-[#17233a]/70 lg:text-xl">{area.intro}</p>
-              </motion.div>
-              <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.12, duration: 0.6 }} className="rounded-[2rem] border border-white/80 bg-white/65 p-7 shadow-[0_28px_80px_rgba(23,35,58,.10)] backdrop-blur sm:p-9">
-                <div className="flex items-center justify-between gap-5">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#872d31] text-white"><Icon className="h-7 w-7" /></span>
-                  <span className="font-display text-6xl font-bold text-[#17233a]/8">{area.number}</span>
+            <Link to="/#como-atuamos" className="group inline-flex items-center gap-2 text-sm font-bold text-[#872d31] transition-colors hover:text-[#6f2529]">
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Todas as atuações
+            </Link>
+            <div className="mt-10 grid gap-12 lg:grid-cols-[1.08fr_.92fr] lg:items-center">
+              <div>
+                <motion.span initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="eyebrow">
+                  Capacidade integrada · {area.number}
+                </motion.span>
+                <h1 className="mt-6 max-w-4xl font-display text-4xl font-bold leading-[1.04] tracking-[-0.045em] text-[#17233a] sm:text-5xl lg:text-6xl">
+                  <SplitWords text={area.headline} delay={0.1} />
+                </h1>
+                <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.6 }} className="mt-7 max-w-3xl text-lg leading-relaxed text-[#17233a]/70 lg:text-xl">
+                  {area.intro}
+                </motion.p>
+                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.85, duration: 0.6 }} className="mt-9 flex flex-col gap-3 sm:flex-row">
+                  <a className="button-primary group" href={CALENDAR_URL} target="_blank" rel="noreferrer">
+                    Agendar diagnóstico gratuito <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </a>
+                  <a className="button-secondary" href={WHATSAPP_ATUACAO} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> Falar pelo WhatsApp</a>
+                </motion.div>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.25, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                className="gradient-border relative overflow-hidden rounded-[2rem] bg-[#0b1429] p-7 text-white shadow-[0_30px_90px_rgba(23,35,58,.28)] sm:p-9"
+              >
+                <div className="dot-grid-light absolute inset-0 opacity-70" aria-hidden="true" />
+                <div className="relative">
+                  <div className="flex items-center justify-between gap-5">
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#872d31] text-white shadow-[0_0_30px_rgba(135,45,49,.6)]"><Icon className="h-7 w-7" /></span>
+                    <span className="font-display text-6xl font-bold text-white/10">{area.number}</span>
+                  </div>
+                  <div className="mt-6"><CapabilityRing current={slug as string} /></div>
+                  <p className="mt-12 text-xs font-bold uppercase tracking-[0.16em] text-[#f3c340]">{area.label}</p>
+                  <p className="mt-3 font-display text-2xl font-bold">{area.short}</p>
+                  <p className="mt-4 leading-relaxed text-white/65">{area.perspective}</p>
                 </div>
-                <p className="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-[#08649b]">{area.label}</p>
-                <p className="mt-3 font-display text-2xl font-bold">{area.short}</p>
-                <p className="mt-5 leading-relaxed text-[#17233a]/65">{area.perspective}</p>
               </motion.div>
             </div>
           </div>
         </section>
 
-        <section className="bg-[#17233a] px-5 py-20 text-white lg:px-8 lg:py-24">
-          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
+        <section className="relative overflow-clip bg-[#17233a] px-5 py-20 text-white lg:px-8 lg:py-28">
+          <div className="dot-grid-light absolute inset-0 [mask-image:radial-gradient(ellipse_at_80%_50%,black,transparent_70%)]" aria-hidden="true" />
+          <div className="animate-drift absolute -left-24 top-0 h-72 w-72 rounded-full bg-[#872d31]/30 blur-3xl" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr]">
             <motion.div {...reveal}>
               <span className="inline-flex rounded-full border border-white/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#f3c340]">Quando essa atuação se torna necessária</span>
               <h2 className="mt-6 font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl">Sinais que merecem ser compreendidos antes de escolher uma solução.</h2>
             </motion.div>
-            <motion.ul {...reveal} className="grid gap-3 sm:grid-cols-2">
-              {area.signals.map((signal) => (
-                <li key={signal} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-5">
-                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#f3c340]" />
-                  <span className="leading-relaxed text-white/82">{signal}</span>
-                </li>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {area.signals.map((signal, index) => (
+                <motion.li key={signal} {...reveal} transition={{ duration: 0.5, delay: index * 0.07 }}>
+                  <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-white/5 transition-colors duration-300 hover:border-[#f3c340]/50">
+                    <div className="flex items-start gap-3 p-5">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#f3c340]/15 text-[#f3c340]"><Check className="h-3.5 w-3.5" /></span>
+                      <span className="leading-relaxed text-white/80">{signal}</span>
+                    </div>
+                  </SpotlightCard>
+                </motion.li>
               ))}
-            </motion.ul>
+            </ul>
           </div>
         </section>
 
-        <section className="px-5 py-24 lg:px-8 lg:py-32">
-          <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-clip px-5 py-24 lg:px-8 lg:py-32">
+          <div className="dot-grid absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" aria-hidden="true" />
+          <div className="relative mx-auto max-w-7xl">
             <motion.div {...reveal} className="max-w-3xl">
               <span className="eyebrow">Como a WiSa atua</span>
               <h2 className="section-title mt-5">O trabalho é desenhado a partir do diagnóstico.</h2>
               <p className="section-lead mt-5">Estas são capacidades que podem compor a arquitetura do projeto. A combinação e a profundidade dependem da realidade encontrada.</p>
             </motion.div>
-            <div className="mt-14 grid gap-5 md:grid-cols-2">
+            <div className="relative mt-14 grid gap-5 md:grid-cols-2">
               {area.deliveries.map(([title, text], index) => (
-                <motion.article key={title} {...reveal} transition={{ duration: 0.5, delay: index * 0.06 }} className="capability-card">
-                  <div className="flex items-center justify-between">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#872d31]/10 font-display text-sm font-bold text-[#872d31]">0{index + 1}</span>
-                    <Sparkles className="h-5 w-5 text-[#e0a719]" />
-                  </div>
-                  <h3 className="mt-7 font-display text-2xl font-bold">{title}</h3>
-                  <p className="mt-4 leading-relaxed text-[#17233a]/65">{text}</p>
-                </motion.article>
+                <motion.div key={title} {...reveal} transition={{ duration: 0.5, delay: index * 0.07 }}>
+                  <SpotlightCard className="capability-card group !p-0 h-full">
+                    <article className="p-7 sm:p-9">
+                      <div className="flex items-center justify-between">
+                        <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#872d31]/10 font-display text-sm font-bold text-[#872d31] transition-all duration-500 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-[#872d31] group-hover:text-white">0{index + 1}</span>
+                        <Sparkles className="h-5 w-5 text-[#e0a719] transition-transform duration-500 group-hover:rotate-12 group-hover:scale-125" />
+                      </div>
+                      <h3 className="mt-7 font-display text-2xl font-bold">{title}</h3>
+                      <p className="mt-4 leading-relaxed text-[#17233a]/65">{text}</p>
+                      <span className="mt-6 block h-0.5 w-0 bg-gradient-to-r from-[#872d31] to-[#e4ad1a] transition-all duration-500 group-hover:w-full" aria-hidden="true" />
+                    </article>
+                  </SpotlightCard>
+                </motion.div>
               ))}
             </div>
           </div>
         </section>
 
         <section className="bg-white px-5 py-20 lg:px-8 lg:py-24">
-          <motion.div {...reveal} className="mx-auto grid max-w-7xl gap-10 rounded-[2rem] border border-[#17233a]/10 bg-[#f7f3ec] p-7 shadow-[0_20px_60px_rgba(23,35,58,.06)] md:p-10 lg:grid-cols-[.75fr_1.25fr] lg:items-center">
-            <div>
+          <motion.div {...reveal} className="gradient-border relative mx-auto grid max-w-7xl gap-10 overflow-hidden rounded-[2rem] bg-[#f7f3ec] p-7 shadow-[0_20px_60px_rgba(23,35,58,.06)] md:p-10 lg:grid-cols-[.75fr_1.25fr] lg:items-center">
+            <div className="animate-drift absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#e4ad1a]/20 blur-3xl" aria-hidden="true" />
+            <div className="relative">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#08649b]">Uma capacidade dentro do todo</p>
               <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.035em]">Nenhuma frente atua isoladamente.</h2>
             </div>
-            <p className="text-lg leading-relaxed text-[#17233a]/70">{area.connection}</p>
+            <p className="relative text-lg leading-relaxed text-[#17233a]/70">{area.connection}</p>
           </motion.div>
         </section>
 
-        <section className="px-5 py-24 lg:px-8 lg:py-28">
-          <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-clip px-5 py-24 lg:px-8 lg:py-28">
+          <div className="relative mx-auto max-w-7xl">
             <motion.div {...reveal} className="max-w-3xl">
               <span className="eyebrow">Outras capacidades da WiSa</span>
               <h2 className="section-title mt-5">Uma arquitetura integrada para cada realidade.</h2>
             </motion.div>
             <div className="mt-12 grid gap-4 md:grid-cols-3">
-              {(Object.entries(areas) as [AreaKey, (typeof areas)[AreaKey]][]).filter(([key]) => key !== slug).map(([key, item]) => {
+              {(Object.entries(areas) as [AreaKey, (typeof areas)[AreaKey]][]).filter(([key]) => key !== slug).map(([key, item], index) => {
                 const ItemIcon = item.icon;
                 return (
-                  <Link key={key} to={`/atuacao/${key}`} className="group rounded-[1.5rem] border border-[#17233a]/10 bg-white/55 p-6 transition-all hover:-translate-y-1 hover:border-[#872d31]/30 hover:shadow-[0_18px_55px_rgba(23,35,58,.08)]">
-                    <ItemIcon className="h-6 w-6 text-[#872d31]" />
-                    <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-[#08649b]">{item.label}</p>
-                    <p className="mt-2 font-display text-xl font-bold">{item.short}</p>
-                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#872d31]">Conhecer <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
-                  </Link>
+                  <motion.div key={key} {...reveal} transition={{ duration: 0.5, delay: index * 0.08 }}>
+                    <SpotlightCard className="capability-card !p-0 h-full">
+                      <Link to={`/atuacao/${key}`} className="group block h-full p-6">
+                        <ItemIcon className="h-7 w-7 text-[#872d31] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
+                        <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-[#08649b]">{item.label}</p>
+                        <p className="mt-2 font-display text-xl font-bold">{item.short}</p>
+                        <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#872d31]">Conhecer <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" /></span>
+                      </Link>
+                    </SpotlightCard>
+                  </motion.div>
                 );
               })}
             </div>
           </div>
         </section>
 
-        <section className="px-5 pb-24 lg:px-8 lg:pb-32">
-          <motion.div {...reveal} className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#e4ad1a] px-6 py-14 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:px-16 lg:py-16">
-            <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#17233a]/65">O primeiro passo é compreender</p>
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.035em] sm:text-5xl">Vamos reconhecer o que sua empresa precisa agora?</h2>
-              <p className="mt-5 text-lg leading-relaxed text-[#17233a]/70">Uma conversa inicial para organizar o cenário antes de definir frentes, ferramentas ou soluções.</p>
-            </div>
-            <div className="mt-8 flex shrink-0 flex-col gap-3 lg:mt-0">
-              <a className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#17233a] px-7 py-4 font-bold text-white transition-transform hover:-translate-y-0.5" href={CALENDAR_URL} target="_blank" rel="noreferrer">Agendar uma conversa <ArrowRight className="h-4 w-4" /></a>
-              <a className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#17233a]/20 px-7 py-4 font-bold text-[#17233a] transition-colors hover:bg-white/25" href={WHATSAPP_URL} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> Falar pelo WhatsApp</a>
-            </div>
-          </motion.div>
+        <section className="px-5 pb-8 lg:px-8" aria-label="Navegar entre as frentes de atuação">
+          <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-2">
+            {prevKey ? (
+              <Link to={`/atuacao/${prevKey}`} className="group rounded-2xl border border-[#17233a]/10 bg-white/70 p-6 transition-all hover:-translate-y-1 hover:border-[#872d31]/40 hover:shadow-[0_20px_60px_rgba(23,35,58,.1)]">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#08649b]"><ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Frente anterior</span>
+                <p className="mt-3 font-display text-xl font-bold">{areas[prevKey].label}</p>
+                <p className="mt-1 text-sm text-[#17233a]/60">{areas[prevKey].short}</p>
+              </Link>
+            ) : (
+              <Link to="/#como-atuamos" className="group rounded-2xl border border-[#17233a]/10 bg-white/70 p-6 transition-all hover:-translate-y-1 hover:border-[#872d31]/40">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#08649b]"><ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Início</span>
+                <p className="mt-3 font-display text-xl font-bold">Voltar ao início do site</p>
+                <p className="mt-1 text-sm text-[#17233a]/60">Ver todas as atuações da WiSa</p>
+              </Link>
+            )}
+            {nextKey ? (
+              <Link to={`/atuacao/${nextKey}`} className="group rounded-2xl bg-[#17233a] p-6 text-right text-white transition-all hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(23,35,58,.3)]">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#f3c340]">Próxima frente <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                <p className="mt-3 font-display text-xl font-bold">{areas[nextKey].label}</p>
+                <p className="mt-1 text-sm text-white/65">{areas[nextKey].short}</p>
+              </Link>
+            ) : (
+              <Link to="/cases-de-sucesso" className="group rounded-2xl bg-[#17233a] p-6 text-right text-white transition-all hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(23,35,58,.3)]">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#f3c340]">Próximo passo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                <p className="mt-3 font-display text-xl font-bold">Ver os cases de sucesso</p>
+                <p className="mt-1 text-sm text-white/65">Projetos que mostram a atuação na prática</p>
+              </Link>
+            )}
+          </div>
+          <div className="mx-auto mt-4 flex max-w-7xl justify-center">
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="text-sm font-bold text-[#872d31] hover:underline">↑ Voltar ao topo desta página</button>
+          </div>
         </section>
-      </main>
 
-      <footer className="border-t border-[#17233a]/10 bg-[#f0ebe1] px-5 py-10 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <img src={logoWisa} alt="" className="h-11 w-11 object-contain" />
-            <div><p className="font-logo text-[1.7rem] leading-none text-[#872d31]">WiSa</p><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#17233a]/60">Inteligência para Negócios</p></div>
-          </Link>
-          <div className="flex flex-col gap-2 text-sm text-[#17233a]/60 sm:items-end"><a href="tel:+553231980374">(32) 3198-0374</a><a href="mailto:contato@hubwisa.com.br">contato@hubwisa.com.br</a></div>
-        </div>
-      </footer>
-    </div>
+        <DiagnosticSection whatsapp={WHATSAPP_ATUACAO} />
+      </main>
+    </SiteChrome>
   );
 };
 
