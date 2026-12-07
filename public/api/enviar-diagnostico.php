@@ -1,11 +1,10 @@
 <?php
 // WiSa — recebe o formulário "Diagnóstico gratuito" e dispara o e-mail para a equipe.
-// Hospedagem Apache com PHP (mail() ou sendmail configurado). Não guarda segredos neste arquivo.
+// PHP com cURL e Gmail API (OAuth gmail.send). Credenciais fora da pasta pública.
 
 declare(strict_types=1);
 
-const WISA_TO   = 'contato@hubwisa.com.br';   // quem recebe o lead
-const WISA_FROM = 'contato@hubwisa.com.br';   // remetente: use um e-mail do próprio domínio (SPF/DKIM)
+const WISA_TO   = 'william.silva@hubwisa.com.br';
 const MAX_PER_HOUR = 6;                        // limite por IP
 const MIN_SECONDS  = 3;                        // tempo mínimo entre abrir a página e enviar
 
@@ -92,24 +91,73 @@ $corpo = implode("\n", [
     'Responda este e-mail para falar direto com o lead.',
 ]);
 
-$headers = [
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-    'From: ' . mb_encode_mimeheader('Site WiSa', 'UTF-8') . ' <' . WISA_FROM . '>',
-    'Reply-To: ' . mb_encode_mimeheader($nome, 'UTF-8') . ' <' . $email . '>',
-    'X-Mailer: WiSa-Site',
-];
+function sendWorkspaceMail(string $subject, string $body, string $replyTo): bool {
+    // Deploy: <home>/httpdocs/hubwisa.com.br/dist/api. O segredo fica no home.
+    $configPath = dirname(__DIR__, 4) . '/.wisa-formulario/gmail.json';
+    $config = is_readable($configPath) ? json_decode((string) @file_get_contents($configPath), true) : null;
+    if (!is_array($config) || !function_exists('curl_init')) {
+        error_log('[wisa-diagnostico] Gmail config or cURL unavailable');
+        return false;
+    }
+    foreach (['client_id', 'client_secret', 'refresh_token'] as $key) {
+        if (!is_string($config[$key] ?? null) || trim($config[$key]) === '') {
+            error_log('[wisa-diagnostico] Gmail config incomplete');
+            return false;
+        }
+    }
+    $token = workspacePost('https://oauth2.googleapis.com/token', http_build_query([
+        'grant_type' => 'refresh_token',
+        'client_id' => $config['client_id'],
+        'client_secret' => $config['client_secret'],
+        'refresh_token' => $config['refresh_token'],
+    ], '', '&', PHP_QUERY_RFC3986), ['Content-Type: application/x-www-form-urlencoded'], 'token');
+    $accessToken = $token['access_token'] ?? null;
+    if (!is_string($accessToken) || !preg_match('/^[A-Za-z0-9._~+\/=\-]+$/D', $accessToken)) return false;
 
-$sent = false;
-if (getenv('WISA_DRY_RUN') === '1') {
-    $sent = true;                                           // só para testes locais
-} else {
-    $sent = @mail(WISA_TO, mb_encode_mimeheader($assunto, 'UTF-8'), $corpo, implode("\r\n", $headers), '-f' . WISA_FROM);
+    $headers = [
+        'Date: ' . date(DATE_RFC2822),
+        'From: Site WiSa <' . WISA_TO . '>',
+        'To: <' . WISA_TO . '>',
+        'Reply-To: <' . $replyTo . '>',
+        'Subject: ' . mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n", 9),
+        'Message-ID: <' . bin2hex(random_bytes(16)) . '@hubwisa.com.br>',
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+    ];
+    $message = implode("\r\n", $headers) . "\r\n\r\n" . chunk_split(base64_encode($body), 76, "\r\n");
+    $result = workspacePost('https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+        json_encode(['raw' => rtrim(strtr(base64_encode($message), '+/', '-_'), '=')], JSON_THROW_ON_ERROR),
+        ['Content-Type: application/json', 'Authorization: Bearer ' . $accessToken], 'send');
+    return is_string($result['id'] ?? null);
 }
 
-if (!$sent) {
-    error_log('[wisa-diagnostico] falha ao enviar e-mail do lead ' . $email);
+function workspacePost(string $url, string $body, array $headers, string $stage): array {
+    $request = curl_init($url);
+    if (!$request) return [];
+    curl_setopt_array($request, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $body,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ]);
+    $result = curl_exec($request);
+    $code = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE);
+    if ($result === false || $code < 200 || $code >= 300) {
+        error_log(sprintf('[wisa-diagnostico] Gmail %s falhou (curl=%d, http=%d)', $stage, curl_errno($request), $code));
+        curl_close($request);
+        return [];
+    }
+    curl_close($request);
+    $decoded = json_decode($result, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+if (!sendWorkspaceMail($assunto, $corpo, $email)) {
     reply(502, ['ok' => false, 'error' => 'mail_failed']);
 }
 
